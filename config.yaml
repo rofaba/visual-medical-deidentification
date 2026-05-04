@@ -1,0 +1,39 @@
+# =============================================================
+# TREELOGIC HACKATHON - Configuración del Pipeline
+# =============================================================
+
+# Rutas del dataset (ajusta si pusiste los datos en otro lugar)
+data:
+  images_train: "data/raw/images/train"
+  images_val:   "data/raw/images/val"
+  labels_train: "data/raw/labels/train"
+  labels_val:   "data/raw/labels/val"
+  image_size:   512
+
+# Rutas de salida
+outputs:
+  anonymized: "outputs/anonymized"
+  masks:      "outputs/masks"
+  metadata:   "outputs/metadata"
+  previews:   "outputs/previews"
+  reports:    "outputs/reports"
+
+# Parámetros de redacción
+redaction:
+  mode:              "black"   # "black", "dark_gray"
+  value:             0         # 0 = negro puro, 20-40 = gris oscuro
+  margin_px:         5         # píxeles de margen base
+  margin_relative:   0.10      # 10% del tamaño de la caja
+
+# Clases (deducidas del análisis del dataset)
+classes:
+  0: "doctor_name"
+  1: "patient_id"
+  2: "date"
+  3: "study_type"
+
+# OCR post-hoc (validación auxiliar)
+ocr:
+  enabled:    false   # true para activar en W2
+  languages:  ["en"]
+  confidence: 0.5

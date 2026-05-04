@@ -1,0 +1,21 @@
+# Entorno virtual
+venv/
+
+# Datos (pesados, no van a Git)
+data/
+
+# Outputs generados
+outputs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# VS Code
+.vscode/
+
+# Sistema
+.DS_Store
+Thumbs.db
