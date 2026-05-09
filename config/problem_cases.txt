@@ -1,0 +1,3 @@
+# Casos donde la redacción normal deja PII visible o dudosa
+# Una imagen por línea
+
