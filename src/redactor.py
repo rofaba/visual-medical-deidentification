@@ -3,6 +3,9 @@ import cv2
 import numpy as np
 
 
+SENSITIVE_CLASSES = [0, 1, 2, 3, 4]
+
+
 def expand_box(
     box,
     img_w,
@@ -12,11 +15,6 @@ def expand_box(
     right_margin=10,
     bottom_margin=5
 ):
-    """
-    Expande una caja individual con márgenes asimétricos.
-    Útil para evitar que queden bordes de texto sin redactar.
-    """
-
     return {
         **box,
         "x1": max(0, box["x1"] - left_margin),
@@ -38,7 +36,7 @@ def redact_image(
 ):
     """
     Redacta cajas individuales.
-    Puede filtrar por clases sensibles.
+    Útil para probar cada bbox por separado.
     """
 
     img_anon = img.copy()
@@ -46,11 +44,13 @@ def redact_image(
 
     h, w = img.shape[:2]
 
-    if sensitive_classes is not None:
-        boxes = [
-            box for box in boxes
-            if box["class_id"] in sensitive_classes
-        ]
+    if sensitive_classes is None:
+        sensitive_classes = SENSITIVE_CLASSES
+
+    selected_boxes = [
+        box for box in boxes
+        if box["class_id"] in sensitive_classes
+    ]
 
     expanded_boxes = [
         expand_box(
@@ -62,7 +62,7 @@ def redact_image(
             right_margin=right_margin,
             bottom_margin=bottom_margin
         )
-        for box in boxes
+        for box in selected_boxes
     ]
 
     for box in expanded_boxes:
@@ -80,13 +80,13 @@ def redact_sensitive_region(
     sensitive_classes=None,
     color=0,
     left_margin=20,
-    top_margin=5,
-    right_margin=8,
-    bottom_margin=5
+    top_margin=8,
+    right_margin=35,
+    bottom_margin=14
 ):
     """
-    Fusiona varias cajas sensibles en una sola región mínima.
-    Es mejor que borrar cajas sueltas cuando hay textos fragmentados.
+    Fusiona todas las cajas sensibles en una sola región mínima.
+    Recomendado para evitar restos visibles de texto sensible.
     """
 
     img_anon = img.copy()
@@ -94,13 +94,13 @@ def redact_sensitive_region(
 
     h, w = img.shape[:2]
 
-    if sensitive_classes is not None:
-        selected_boxes = [
-            box for box in boxes
-            if box["class_id"] in sensitive_classes
-        ]
-    else:
-        selected_boxes = boxes
+    if sensitive_classes is None:
+        sensitive_classes = SENSITIVE_CLASSES
+
+    selected_boxes = [
+        box for box in boxes
+        if box["class_id"] in sensitive_classes
+    ]
 
     if not selected_boxes:
         return img_anon, mask, []
@@ -120,6 +120,7 @@ def redact_sensitive_region(
 
     region_box = {
         "class_id": "sensitive_region",
+        "class_name": "merged_sensitive_region",
         "x1": x1,
         "y1": y1,
         "x2": x2,
@@ -133,7 +134,7 @@ def redact_sensitive_region(
 def redact_fixed_region(img, x1, y1, x2, y2, color=0):
     """
     Redacta una región fija manual.
-    Útil como modo de seguridad si el dataset tiene ubicación muy constante.
+    Útil como fallback de seguridad.
     """
 
     img_anon = img.copy()
@@ -151,6 +152,7 @@ def redact_fixed_region(img, x1, y1, x2, y2, color=0):
 
     box = {
         "class_id": "fixed_safe_region",
+        "class_name": "fixed_safe_region",
         "x1": x1,
         "y1": y1,
         "x2": x2,
@@ -160,10 +162,9 @@ def redact_fixed_region(img, x1, y1, x2, y2, color=0):
     return img_anon, mask, [box]
 
 
-def draw_boxes(img, boxes):
+def draw_boxes(img, boxes, thickness=1):
     """
     Dibuja cajas verdes sobre una imagen en escala de grises.
-    Sirve para generar previews visuales.
     """
 
     img_color = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
@@ -174,7 +175,7 @@ def draw_boxes(img, boxes):
             (box["x1"], box["y1"]),
             (box["x2"], box["y2"]),
             (0, 255, 0),
-            1
+            thickness
         )
 
     return img_color

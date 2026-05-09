@@ -1,37 +1,34 @@
+# tests/test_loader.py
 from src.loader import load_sample
-import cv2
-import os
 
-img, boxes = load_sample(
-    "data/raw/images/train/051b7911-cb00aec9-0b309188-89803662-303ec278_annotated.png",
-    "data/raw/labels/train/051b7911-cb00aec9-0b309188-89803662-303ec278.txt"
-)
+
+image_path = "data/raw/images/train/051b7911-cb00aec9-0b309188-89803662-303ec278_annotated.png"
+label_path = "data/raw/labels/train/051b7911-cb00aec9-0b309188-89803662-303ec278.txt"
+
+img, boxes = load_sample(image_path, label_path)
 
 print("Imagen cargada:", img.shape)
 print("Boxes encontradas:", len(boxes))
 
-for b in boxes:
-    print("Clase", b["class_id"], ":", b["x1"], b["y1"], "->", b["x2"], b["y2"])
+assert img is not None, "La imagen no se cargó"
+assert len(boxes) > 0, "No se encontraron boxes"
 
-# 👇 NUEVO CÓDIGO (visualización)
+h, w = img.shape[:2]
 
-# Crear carpeta outputs si no existe
-os.makedirs("outputs", exist_ok=True)
+for box in boxes:
+    assert 0 <= box["x1"] < box["x2"] <= w
+    assert 0 <= box["y1"] < box["y2"] <= h
 
-# Convertir a color para dibujar
-img_color = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
-
-# Dibujar boxes
-for b in boxes:
-    cv2.rectangle(
-        img_color,
-        (b["x1"], b["y1"]),
-        (b["x2"], b["y2"]),
-        (0, 255, 0),  # verde
-        1
+    print(
+        "Clase",
+        box["class_id"],
+        box["class_name"],
+        ":",
+        box["x1"],
+        box["y1"],
+        "->",
+        box["x2"],
+        box["y2"]
     )
 
-# Guardar preview
-cv2.imwrite("outputs/preview_boxes.png", img_color)
-
-print("Preview guardada en outputs/preview_boxes.png")
+print("Test loader OK")
