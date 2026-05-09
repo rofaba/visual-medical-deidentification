@@ -21,4 +21,4 @@ python pipeline.py --split train --limit 5
 ```
 
 ## Autores
-Rodrigo - IABiomed Hackathon 2026
+Rodrigo Faure - 2026 
